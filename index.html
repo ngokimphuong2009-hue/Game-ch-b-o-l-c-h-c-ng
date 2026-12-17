@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trường Học Hạnh Phúc - Nói Không Với Bạo Lực Học Đường</title>
+    <!-- Tích hợp Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font chữ tiếng Việt đẹp, thân thiện -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #ccfbf1 50%, #fef3c7 100%);
+            min-height: 100vh;
+        }
+
+        /* Hiệu ứng chuyển động mượt mà */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-fade-in-up {
+            animation: fadeInUp 0.45s ease-out forwards;
+        }
+
+        .animate-float {
+            animation: float 3.5s ease-in-out infinite;
+        }
+
+        .animate-pop-in {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Nút bấm hiệu ứng nổi */
+        .btn-bounce {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-bounce:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(14, 165, 233, 0.35);
+        }
+        .btn-bounce:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        .option-card {
+            transition: all 0.2s ease;
+        }
+        .option-card:hover:not(:disabled) {
+            transform: translateX(4px);
+            border-color: #0ea5e9;
+            background-color: #f0f9ff;
+        }
+
+        /* Thanh cuộn gọn gàng cho phần xem lại đáp án */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-3 sm:p-6">
+
+    <!-- Khung chứa chính của game -->
+    <div id="app" class="w-full max-w-2xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-white/60 overflow-hidden relative">
+        
+        <!-- Nút bật/tắt âm thanh cố định góc trên phải -->
+        <button id="sound-toggle" title="Bật/Tắt âm thanh" class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/90 border border-slate-200 shadow-sm flex items-center justify-center text-lg hover:bg-sky-50 transition cursor-pointer">
+            <span id="sound-icon">🔊</span>
+        </button>
+
+        <!-- 1. MÀN HÌNH BẮT ĐẦU -->
+        <section id="start-screen" class="p-6 sm:p-10 text-center animate-fade-in-up">
+            <!-- Badge -->
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-teal-100 text-teal-700 text-xs sm:text-sm font-bold mb-4">
+                <span>🛡️</span> Mini Game Tương Tác • 15 Tình Huống Thực Tế
+            </div>
+
+            <!-- Tiêu đề -->
+            <h1 class="text-3xl sm:text-4xl font-bold text-slate-800 leading-tight mb-2">
+                Trường Học <span class="text-sky-600">Hạnh Phúc</span>
+            </h1>
+            <p class="text-teal-600 font-semibold text-base sm:text-lg mb-5">
+                Nói Không Với Bạo Lực Học Đường
+            </p>
+
+            <!-- Hình minh họa SVG màn hình bắt đầu -->
+            <div class="w-full max-w-sm mx-auto mb-5 animate-float">
+                <svg viewBox="0 0 400 230" class="w-full h-auto drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="200" cy="115" r="102" fill="#e0f2fe"/>
+                    <!-- Mặt trời -->
+                    <circle cx="318" cy="54" r="22" fill="#fde047"/>
+                    <g stroke="#facc15" stroke-width="4" stroke-linecap="round">
+                        <line x1="318" y1="20" x2="318" y2="26"/>
+                        <line x1="318" y1="82" x2="318" y2="88"/>
+                        <line x1="284" y1="54" x2="290" y2="54"/>
+                        <line x1="346" y1="54" x2="352" y2="54"/>
+                    </g>
+                    <!-- Mây -->
+                    <path d="M52 76 Q62 60 80 65 Q92 53 108 65 Q124 65 124 78 Q124 90 108 90 L58 90 Q44 90 44 80 Q44 74 52 76 Z" fill="#ffffff"/>
+                    <!-- Ngôi trường -->
+                    <rect x="128" y="92" width="144" height="84" rx="6" fill="#fef08a"/>
+                    <polygon points="116,95 200,48 284,95" fill="#0ea5e9"/>
+                    <rect x="184" y="135" width="32" height="41" rx="4" fill="#0d9488"/>
+                    <rect x="146" y="110" width="22" height="20" rx="3" fill="#bae6fd"/>
+                    <rect x="232" y="110" width="22" height="20" rx="3" fill="#bae6fd"/>
+                    <line x1="200" y1="48" x2="200" y2="18" stroke="#475569" stroke-width="3"/>
+                    <polygon points="200,20 228,28 200,36" fill="#f43f5e"/>
+                    <!-- Cỏ mặt đất -->
+                    <ellipse cx="200" cy="182" rx="145" ry="20" fill="#5eead4"/>
+                    <!-- 2 bạn học sinh vui vẻ -->
+                    <circle cx="152" cy="138" r="16" fill="#fed7aa"/>
+                    <path d="M136 134 Q152 116 168 134 Q166 122 152 120 Q138 122 136 134Z" fill="#334155"/>
+                    <circle cx="147" cy="139" r="2" fill="#1e293b"/>
+                    <circle cx="157" cy="139" r="2" fill="#1e293b"/>
+                    <path d="M148 146 Q152 150 156 146" stroke="#e11d48" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <rect x="136" y="154" width="32" height="32" rx="10" fill="#0ea5e9"/>
+                    
+                    <circle cx="248" cy="138" r="16" fill="#fed7aa"/>
+                    <path d="M232 136 Q248 114 264 136 Q268 144 262 148 L258 138 L238 138 L234 148 Q228 144 232 136Z" fill="#475569"/>
+                    <circle cx="243" cy="139" r="2" fill="#1e293b"/>
+                    <circle cx="253" cy="139" r="2" fill="#1e293b"/>
+                    <path d="M244 146 Q248 150 252 146" stroke="#e11d48" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <rect x="232" y="154" width="32" height="32" rx="10" fill="#f59e0b"/>
+                    <!-- Trái tim -->
+                    <path d="M200 128 C194 120, 184 124, 184 132 C184 140, 200 150, 200 150 C200 150, 216 140, 216 132 C216 124, 206 120, 200 128 Z" fill="#fb7185"/>
+                </svg>
+            </div>
+
+            <!-- Mô tả ngắn -->
+            <p class="text-slate-600 text-sm sm:text-base max-w-md mx-auto mb-7 leading-relaxed">
+                Cùng chinh phục <strong>15 tình huống thực tế</strong> từ mạng xã hội đến lớp học và sân trường. Chọn cách ứng xử văn minh nhất để đạt danh hiệu <strong>Đại sứ Trường Học Hạnh Phúc</strong>!
+            </p>
+
+            <!-- Nút bắt đầu -->
+            <button id="start-btn" class="btn-bounce w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-teal-500 text-white font-bold text-lg shadow-lg cursor-pointer">
+                Bắt đầu chơi ngay 🚀
+            </button>
+        </section>
+
+        <!-- 2. MÀN HÌNH CÂU HỎI / TÌNH HUỐNG -->
+        <section id="quiz-screen" class="hidden p-5 sm:p-8 pt-14 sm:pt-8">
+            <!-- Thanh thông tin trên cùng -->
+            <div class="flex items-center justify-between gap-3 mb-3 pr-10">
+                <span id="question-counter" class="text-xs sm:text-sm font-bold text-sky-700 bg-sky-100 px-3 py-1 rounded-full">
+                    Câu 1 / 15
+                </span>
+                <div class="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-amber-700 bg-amber-100 px-3 py-1 rounded-full">
+                    <span>⭐</span> Đúng: <span id="current-score">0</span> / 15
+                </div>
+            </div>
+
+            <!-- Thanh tiến trình (Progress Bar) -->
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden mb-5">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-teal-400 rounded-full transition-all duration-500 ease-out" style="width: 6.66%;"></div>
+            </div>
+
+            <!-- Khung nội dung tình huống -->
+            <div id="question-container" class="animate-fade-in-up">
+                <!-- Tiêu đề tình huống -->
+                <h2 id="situation-title" class="text-lg sm:text-2xl font-bold text-slate-800 mb-3 text-center"></h2>
+
+                <!-- Hình minh họa SVG của tình huống -->
+                <div id="situation-svg" class="w-full max-w-sm mx-auto mb-4 rounded-2xl overflow-hidden bg-slate-50 border border-slate-100 p-2 shadow-inner"></div>
+
+                <!-- Câu chuyện tình huống -->
+                <p id="situation-story" class="text-slate-700 text-sm sm:text-base leading-relaxed bg-sky-50/80 border-l-4 border-sky-400 p-3.5 sm:p-4 rounded-r-xl mb-5"></p>
+
+                <!-- Các lựa chọn đáp án -->
+                <div id="options-container" class="space-y-2.5 sm:space-y-3 mb-5"></div>
+
+                <!-- Khung phản hồi giải thích -->
+                <div id="feedback-box" class="hidden rounded-2xl p-4 mb-5 border-2 animate-pop-in">
+                    <div class="flex items-start gap-3">
+                        <span id="feedback-icon" class="text-2xl leading-none mt-0.5"></span>
+                        <div>
+                            <h3 id="feedback-title" class="font-bold text-sm sm:text-base mb-1"></h3>
+                            <p id="feedback-text" class="text-xs sm:text-sm leading-relaxed"></p>
+                            <p id="feedback-tip" class="text-xs font-semibold mt-2 pt-2 border-t border-current/20"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nút tiếp theo -->
+                <button id="next-btn" class="hidden btn-bounce w-full py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-teal-500 text-white font-bold text-base shadow-md cursor-pointer">
+                    Câu tiếp theo →
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. MÀN HÌNH KẾT QUẢ -->
+        <section id="result-screen" class="hidden p-6 sm:p-10 text-center animate-fade-in-up">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100 text-amber-700 text-xs sm:text-sm font-bold mb-3">
+                <span>🏆</span> Hoàn Thành 15 Tình Huống
+            </div>
+
+            <!-- Hình minh họa cúp / huy hiệu SVG -->
+            <div class="w-32 h-32 mx-auto mb-3 animate-float" id="result-badge-svg"></div>
+
+            <h2 id="result-rank" class="text-2xl sm:text-3xl font-bold text-slate-800 mb-2"></h2>
+            
+            <!-- Thống kê điểm /15 -->
+            <div class="inline-flex items-baseline gap-2 bg-sky-50 border border-sky-200 px-6 py-3 rounded-2xl mb-5">
+                <span class="text-slate-600 font-semibold text-sm sm:text-base">Tổng điểm:</span>
+                <span id="final-score" class="text-4xl font-bold text-sky-600">0</span>
+                <span class="text-slate-500 font-bold text-lg">/ 15</span>
+            </div>
+
+            <!-- Nhận xét cá nhân hóa -->
+            <p id="result-message" class="text-slate-600 text-sm sm:text-base max-w-md mx-auto mb-5 leading-relaxed"></p>
+
+            <!-- Thông báo sao chép -->
+            <div id="copy-toast" class="hidden mb-4 inline-block px-4 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-bold animate-pop-in">
+                ✅ Đã sao chép thông điệp tích cực để chia sẻ!
+            </div>
+
+            <!-- Các nút hành động -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                <button id="restart-btn" class="btn-bounce py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-sm sm:text-base shadow-md cursor-pointer">
+                    Chơi lại ↺
+                </button>
+                <button id="review-btn" class="btn-bounce py-3.5 px-4 rounded-2xl bg-sky-100 text-sky-800 border border-sky-200 font-bold text-sm sm:text-base cursor-pointer hover:bg-sky-200">
+                    Xem lại đáp án 📋
+                </button>
+                <button id="share-btn" class="btn-bounce py-3.5 px-4 rounded-2xl bg-teal-100 text-teal-800 border border-teal-200 font-bold text-sm sm:text-base cursor-pointer hover:bg-teal-200">
+                    Chia sẻ thông điệp 💬
+                </button>
+            </div>
+        </section>
+
+        <!-- 4. MÀN HÌNH XEM LẠI ĐÁP ÁN -->
+        <section id="review-screen" class="hidden p-5 sm:p-8 pt-14 sm:pt-8">
+            <div class="flex items-center justify-between gap-2 mb-4 pr-10">
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Xem Lại 15 Tình Huống</h2>
+            </div>
+            <div id="review-list" class="space-y-3 max-h-[60vh] overflow-y-auto pr-2 custom-scroll mb-5"></div>
+            <button id="back-to-result-btn" class="btn-bounce w-full py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-teal-500 text-white font-bold text-base shadow-md cursor-pointer">
+                ← Quay lại bảng điểm
+            </button>
+        </section>
+    </div>
+
+    <script>
+        // ==========================================
+        // HỆ THỐNG ÂM THANH WEB AUDIO API NHẸ NHÀNG
+        // ==========================================
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, duration, type = 'sine', volume = 0.08, delay = 0) {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+            gain.gain.setValueAtTime(0, audioCtx.currentTime + delay);
+            gain.gain.linearRampToValueAtTime(volume, audioCtx.currentTime + delay + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + delay);
+            osc.stop(audioCtx.currentTime + delay + duration);
+        }
+
+        function playCorrectSound() {
+            playTone(523.25, 0.14, 'sine', 0.09, 0);
+            playTone(659.25, 0.14, 'sine', 0.09, 0.09);
+            playTone(783.99, 0.25, 'sine', 0.09, 0.18);
+        }
+
+        function playWrongSound() {
+            playTone(300, 0.18, 'triangle', 0.07, 0);
+            playTone(230, 0.24, 'triangle', 0.07, 0.12);
+        }
+
+        function playClickSound() {
+            playTone(440, 0.08, 'sine', 0.05, 0);
+        }
+
+        function playFinishSound() {
+            playTone(523.25, 0.15, 'sine', 0.09, 0);
+            playTone(659.25, 0.15, 'sine', 0.09, 0.1);
+            playTone(783.99, 0.15, 'sine', 0.09, 0.2);
+            playTone(1046.5, 0.35, 'sine', 0.1, 0.32);
+        }
+
+        document.getElementById('sound-toggle').addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playClickSound();
+        });
+
+        // ==========================================
+        // DỮ LIỆU 15 TÌNH HUỐNG + MINH HỌA SVG RIÊNG
+        // ==========================================
+        const situations = [
+            // Câu 1: Bắt nạt trên mạng
+            {
+                title: "Câu 1: Bắt nạt trên mạng xã hội",
+                story: "Trong nhóm chat lớp, một bạn chế ảnh 'dìm hàng' của Minh kèm bình luận ác ý. Nhiều người thả 'Haha' và trêu chọc tiếp. Bạn sẽ làm gì?",
+                svg: `<svg viewBox="0 0 360 165" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="360" height="165" rx="14" fill="#ecfeff"/>
+                    <rect x="120" y="14" width="120" height="136" rx="18" fill="#1e293b"/>
+                    <rect x="128" y="26" width="104" height="110" rx="10" fill="#ffffff"/>
+                    <rect x="136" y="36" width="76" height="32" rx="8" fill="#fee2e2"/>
+                    <rect x="144" y="44" width="48" height="6" rx="3" fill="#f87171"/>
+                    <rect x="144" y="55" width="60" height="5" rx="2.5" fill="#fca5a5"/>
+                    <text x="188" y="84" font-size="16">😆</text>
+                    <text x="208" y="84" font-size="14">👎</text>
+                    <rect x="146" y="92" width="78" height="32" rx="8" fill="#dbeafe"/>
+                    <rect x="154" y="100" width="54" height="6" rx="3" fill="#60a5fa"/>
+                    <rect x="154" y="111" width="38" height="5" rx="2.5" fill="#93c5fd"/>
+                    <circle cx="180" cy="143" r="3.5" fill="#64748b"/>
+                    <text x="62" y="86" font-size="28">📱</text>
+                    <text x="272" y="86" font-size="28">😢</text>
+                </svg>`,
+                options: [
+                    { text: "Lưu lại ảnh và chia sẻ cho lớp khác để cùng cười đùa.", isCorrect: false, explain: "Phát tán ảnh chế làm tổn thương nặng nề đến danh dự và tâm lý của bạn học." },
+                    { text: "Không hùa theo, nhắc bạn xóa ảnh, nhắn tin động viên Minh và báo cô giáo nếu tiếp diễn.", isCorrect: true, explain: "Hành động văn minh, bảo vệ nạn nhân và ngăn chặn bạo lực mạng kịp thời." },
+                    { text: "Thả icon 'Haha' cho vui vì nghĩ trên mạng ai cũng đùa như vậy.", isCorrect: false, explain: "Cổ vũ bằng cảm xúc tiêu cực cũng chính là tiếp tay cho bắt nạt mạng." }
+                ],
+                tip: "Chụp màn hình làm bằng chứng khi thấy bạo lực mạng nghiêm trọng để báo cho người lớn."
+            },
+            // Câu 2: Cô lập bạn cùng lớp
+            {
+                title: "Câu 2: Cô lập bạn cùng lớp",
+                story: "Lan là học sinh mới chuyển trường. Giờ ra chơi, Lan ngồi ăn một mình vì một nhóm bạn rủ nhau không cho Lan ngồi chung. Bạn sẽ làm gì?",
+                svg: `<svg viewBox="0 0 360 165" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="360" height="165" rx="14" fill="#f0f9ff"/>
+                    <rect x="28" y="104" width="84" height="10" rx="3" fill="#d97706"/>
+                    <rect x="38" y="114" width="8" height="36" fill="#b45309"/>
+                    <rect x="94" y="114" width="8" height="36" fill="#b45309"/>
+                    <circle cx="70" cy="72" r="16" fill="#fed7aa"/>
+                    <path d="M54 70 Q70 50 86 70 L86 88 L54 88 Z" fill="#475569"/>
+                    <circle cx="65" cy="74" r="2" fill="#1e293b"/>
+                    <circle cx="75" cy="74" r="2" fill="#1e293b"/>
+                    <path d="M66 82 Q70 79 74 82" stroke="#64748b" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <rect x="54" y="88" width="32" height="22" rx="8" fill="#38bdf8"/>
+                    <text x="90" y="56" font-size="16">😔</text>
+                    <circle cx="235" cy="74" r="14" fill="#fed7aa"/>
+                    <rect x="222" y="88" width="26" height="44" rx="8" fill="#fb7185"/>
+                    <circle cx="272" cy="72" r="14" fill="#fed7aa"/>
+                    <rect x="259" y="86" width="26" height="46" rx="8" fill="#a78bfa"/>
+                    <circle cx="308" cy="76" r="14" fill="#fed7aa"/>
+                    <rect x="295" y="90" width="26" height="42" rx="8" fill="#fbbf24"/>
+                    <rect x="215" y="24" width="110" height="28" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                    <text x="270" y="42" font-size="11" font-weight="bold" fill="#475569" text-anchor="middle">Đừng chơi cùng...</text>
+                </svg>`,
+                options: [
+                    { text: "Đứng nhìn từ xa vì sợ nhóm kia sẽ tẩy chay luôn cả mình.", isCorrect: false, explain: "Sự im lặng khiến Lan càng cô đơn và để hành vi cô lập tiếp tục diễn ra." },
+                    { text: "Hùa theo nhóm bạn, cố tình lờ đi khi Lan bắt chuyện.", isCorrect: false, explain: "Cô lập bạn bè là một hình thức bạo lực tinh thần gây tổn thương sâu sắc." },
+                    { text: "Chủ động rủ Lan ngồi ăn chung và giới thiệu Lan với các bạn khác.", isCorrect: true, explain: "Sự thân thiện của bạn xóa tan rào cản và giúp Lan nhanh chóng hòa nhập lớp học." }
+                ],
+                tip: "Một lời mời đơn giản như 'Ngồi đây chơi chung nhé!' có thể thay đổi cả ngày của một người bạn."
+            },
+            // Câu 3: Bắt nạt thể chất ở hành lang
+            {
+                title: "Câu 3: Xô đẩy, giật đồ ở hành lang",
+                story: "Ở hành lang giờ ra chơi, bạn thấy một bạn nam to con cố tình xô ngã và giật hộp bút của bạn nhỏ hơn rồi cười cợt. Bạn sẽ xử lý thế nào?",
+                svg: `<svg viewBox="0 0 360 165" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="360" height="165" rx="14" fill="#fefce8"/>
+                    <rect x="20" y="18" width="320" height="110" fill="#fef9c3"/>
+                    <rect x="20" y="128" width="320" height="24" fill="#fde68a"/>
+                    <rect x="42" y="42" width="44" height="86" rx="4" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+                    <rect x="274" y="42" width="44" height="86" rx="4" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+                    <circle cx="145" cy="96" r="14" fill="#fed7aa"/>
+                    <rect x="133" y="110" width="24" height="28" rx="7" fill="#14b8a6"/>
+                    <text x="134" y="75" font-size="16">😣</text>
+                    <circle cx="208" cy="70" r="16" fill="#fed7aa"/>
+                    <rect x="192" y="86" width="32" height="48" rx="8" fill="#ef4444"/>
+                    <rect x="166" y="82" width="24" height="12" rx="3" fill="#0ea5e9" transform="rotate(-18 166 82)"/>
+                    <text x="180" y="54" font-size="18">💥</text>
+                </svg>`,
+                options: [
+                    { text: "Lập tức đi gọi thầy cô giáo gần nhất đến can thiệp và đỡ bạn nhỏ dậy.", isCorrect: true, explain: "Tìm người lớn hỗ trợ giúp giải quyết sự việc an toàn cho cả bạn nhỏ lẫn bản thân bạn." },
+                    { text: "Lao vào đánh nhau với bạn nam to con đó để đòi lại hộp bút.", isCorrect: false, explain: "Dùng bạo lực đáp trả bạo lực dễ khiến cả hai bị thương và sự việc nghiêm trọng hơn." },
+                    { text: "Đứng vỗ tay reo hò xem hai bạn giằng co nhau.", isCorrect: false, explain: "Cổ vũ xô đẩy làm hành vi bắt nạt trở nên hung hăng hơn." }
+                ],
+                tip: "An toàn là trên hết: Khi thấy bạo lực thể chất, hãy báo ngay cho giáo viên hoặc bảo vệ."
+            },
+            // Câu 4: Miệt thị ngoại hình
+            {
+                title: "Câu 4: Miệt thị ngoại hình (Body Shaming)",
+                story: "Trong giờ thể dục, một vài bạn cười cợt và gọi bạn Hoa là 'nấm lùn', 'tròn vo' khiến Hoa cúi mặt xấu hổ. Bạn sẽ làm gì?",
+                svg: `<svg viewBox="0 0 360 165" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="360" height="165" rx="14" fill="#fdf2f8"/>
+                    <circle cx="180" cy="82" r="56" fill="#fce7f3"/>
+                    <circle cx="120" cy="82" r="16" fill="#fed7aa"/>
+                    <rect x="104" y="98" width="32" height="38" rx="10" fill="#ec4899"/>
+                    <text x="111" y="58" font-size="16">😞</text>
+                    <rect x="170" y="34" width="136" height="34" rx="12" fill="#ffffff" stroke="#f9a8d4" stroke-width="2"/>
+                    <text x="238" y="55" font-size="11" font-weight="bold" fill="#be185d" text-anchor="middle">Nói không với chê bai!</text>
+                    <circle cx="220" cy="96" r="13" fill="#fed7aa"/>
+                    <rect x="208" y="109" width="24" height="32" rx="7" fill="#6366f1"/>
+                    <circle cx="258" cy="96" r="13" fill="#fed7aa"/>
+                    <rect x="246" y="109" width="24" height="32" rx="7" fill="#f59e0b"/>
+                    <text x="165" y="108" font-size="22">🛑</text>
+                </svg>`,
+                options: [
+                    { text: "Cười theo vì nghĩ các bạn chỉ nói đùa vui vẻ.", isCorrect: false, explain: "Chê bai ngoại hình không phải là trò đùa vô hại mà gây tự ti kéo dài." },
+                    { text: "Nhắc các bạn dừng trêu chọc, nói rõ ai cũng có vẻ đẹp riêng và an ủi Hoa.", isCorrect: true, explain: "Bạn đã dũng cảm bảo vệ lòng tự trọng của Hoa và lan tỏa sự tôn trọng ngoại hình." },
+                    { text: "Gọi thêm một biệt danh khác nghe 'vui tai' hơn cho Hoa.", isCorrect: false, explain: "Đặt biệt danh dựa trên cơ thể vẫn là miệt thị ngoại hình." }
+                ],
+                tip: "Mỗi người đều khác biệt và đáng trân trọng — đừng bao giờ lấy ngoại hình người khác làm trò cười."
+            },
+            // Câu 5: Bị đe dọa/tống tiền ở cổng trường
+            {
+                title: "Câu 5: Đe dọa lấy tiền ở cổng trường",
+                story: "Sau giờ học, bạn thấy hai học sinh lớn hơn chặn một em lớp dưới ở góc khuất gần cổng trường và ép em đưa tiền ăn sáng. Bạn sẽ làm gì?",
+                svg: `<svg viewBox="0 0 360 165" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="360" height="165" rx="14" fill="#fffbeb"/>
+                    <rect x="40" y="30" width="16" height="110" fill="#94a3b8"/>
+                    <rect x="304" y="30" width="16" height="110" fill="#94a3b8"/>
+                    <rect x="40" y="30" width="280" height="12" fill="#64748b"/>
+                    <circle cx="146" cy="86" r="14" fill="#fed7aa"/>
+                    <rect x="134" y="100" width="24" height="36" rx="7" fill="#0d9488"/>
+                    <text x="136" y="66" font-size="15">😨</text>
+                    <circle cx="212" cy="74" r="16" fill="#fed7aa"/>
+                    <rect x="196" y="90" width="32" height="46" rx="8" fill="#ef4444"/>
+                    <circle cx="176" cy="112" r="9" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+                    <text x="176" y="116" font-size="10" font-weight="bold" fill="#854d0e" text-anchor="middle">đ</text>
+                    <rect x="20" y="138" width="320" height="16" fill="#fde68a"/>
+                </svg>`,
+                options: [
+                    { text: "Nhanh chóng chạy lại báo bác bảo vệ cổng trường hoặc thầy cô giáo đang trực.", isCorrect: true, explain: "Báo người có trách nhiệm là cách nhanh nhất và an toàn nhất để chặn đứng hành vi đe dọa." },
+                    { text: "Đi thẳng về nhà vì nghĩ đó không phải chuyện của mình.", isCorrect: false, explain: "Làm ngơ khiến kẻ xấu tiếp tục bắt nạt em nhỏ và nhiều học sinh khác." },
+                    { text: "Đứng núp sau tường đợi mọi chuyện xong mới đi qua.", isCorrect: false, explain: "Không có sự hỗ trợ, em nhỏ sẽ tiếp tục sợ hãi và mất tiền." }
+                ],
+                tip: "Nếu chính bạn bị đe dọa lấy tiền, hãy bình tĩnh tránh đến chỗ vắng và báo ngay cho bố mẹ, thầy cô."
+            },
+            // Câu 6: Phát tán tin đồn thất thiệt
+            {
+                title: "Câu 6: Tin đồn thất thiệt trong nhóm lớp",
+                story: "Có tin đồn chưa được kiểm chứng trong nhóm chat rằng bạn Huy 'lấy trộm đồ của lớp', khiến mọi người bắt đầu nghi ngờ Huy. Bạn sẽ làm gì?",
+                svg: `<svg viewBox="0 0 360 165" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="360" height="165" rx="14" fill="#eef2ff"/>
+                    <rect x="44" y="34" width="110" height="42" rx="12" fill="#ffffff" stroke="#818cf8" stroke-width="2"/>
+                    <text x="99" y="59" font-size="11" font-weight="bold" fill="#4338ca" text-anchor="middle">Nghe nói bạn ấy...</text>
+                    <rect x="206" y="48" width="110" height="42" rx="12" fill="#fee2e2" stroke="#f87171" stroke-width="2"/>
+                    <text x="261" y="73" font-size="11" font-weight="bold" fill="#b91c1c" text-anchor="middle">Thật không vậy?!</text>
+                    <circle cx="180" cy="112" r="24" fill="#fef08a"/>
+                    <text x="180" y="121" font-size="24" text-anchor="middle">🔍</text>
+                    <text x="96" y="120" font-size="24">🗣️</text>
+                    <text x="242" y="126" font-size="24">❓</text>
+                </svg>`,
+                options: [
+                    { text: "Chuyển tiếp tin đồn sang nhóm bạn thân để hỏi xem có đúng không.", isCorrect: false, explain: "Chuyển tiếp thông tin chưa kiểm chứng giúp tin đồn sai sự thật lan nhanh hơn." },
+                    { text: "Không lan truyền tin đồn, nhắc mọi người kiểm chứng sự thật và báo giáo viên chủ nhiệm.", isCorrect: true, explain: "Bạn đã hành động công bằng, bảo vệ uy tín của Huy và giữ bình tĩnh cho cả lớp." },
+                    { text: "Nhắn tin trách móc Huy dù chưa có bằng chứng rõ ràng.", isCorrect: false, explain: "Kết tội người khác khi chưa có bằng chứng là hành vi gây tổn thương và bất công." }
+                ],
+                tip: "Trước khi tin hay chia sẻ điều gì về ai đó, hãy tự hỏi: 'Chuyện này có thật sự chính xác không?'"
+            },
+            // Câu 7: Quay clip đánh nhau đăng mạng
+            {
+                title: "Câu 7: Quay clip đánh nhau đăng mạng",
+                story: "Tan học, hai bạn học sinh xảy ra xô xát. Rất đông người vây quanh giơ điện thoại lên quay clip để đăng mạng xã hội. Bạn sẽ làm gì?",
+                svg: `<svg viewBox="0 0 360 165" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="360" height="165" rx="14" fill="#f1f5f9"/>
+                    <rect x="112" y="24" width="136" height="96" rx="14" fill="#1e293b"/>
+                    <rect x="122" y="34" width="116" height="76" rx="8" fill="#334155"/>
+                    <circle cx="140" cy="48" r="6" fill="#ef4444"/>
+                    <text x="152" y="52" font-size="11" font-weight="bold" fill="#ffffff">REC</text>
+                    <line x1="115" y1="28" x2="245" y2="116" stroke="#ef4444" stroke-width="8" stroke-linecap="round"/>
+                    <circle cx="180" cy="72" r="46" fill="none" stroke="#ef4444" stroke-width="8"/>
+                    <text x="58" y="88" font-size="28">📹</text>
+                    <text x="276" y="88" font-size="28">🚨</text>
+                    <text x="180" y="146" font-size="12" font-weight="bold" fill="#334155" text-anchor="middle">Không quay clip, hãy gọi người lớn giúp đỡ!</text>
+                </svg>`,
+                options: [
+                    { text: "Cũng rút điện thoại ra quay để về có cái đăng lên trang cá nhân.", isCorrect: false, explain: "Quay và phát tán clip bạo lực vi phạm quyền riêng tư và khiến nạn nhân bị tổn thương gấp đôi." },
+                    { text: "Không quay clip, không đứng cổ vũ mà lập tức đi gọi bảo vệ hoặc thầy cô đến can ngăn.", isCorrect: true, explain: "Hành động đúng đắn giúp chấm dứt xô xát sớm và tránh lan truyền hình ảnh tiêu cực." },
+                    { text: "Đứng lại xem đến hết trận rồi thôi.", isCorrect: false, explain: "Đứng vây xem vô tình tạo áp lực khiến hai bạn càng không chịu dừng lại." }
+                ],
+                tip: "Đừng biến nỗi đau của bạn học thành lượt xem trên mạng xã hội."
+            },
+            // Câu 8: Trêu chọc bạn khó khăn / khuyết tật
+            {
+                title: "Câu 8: Trêu chọc bạn có hoàn cảnh đặc biệt",
+                story: "Bạn An đi lại hơi khó khăn vì chân bị đau từ nhỏ. Một bạn khác cố tình bắt chước dáng đi của An để chọc cười cả tổ. Bạn sẽ làm gì?",
+                svg: `<svg viewBox="0 0 360 165" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="360" height="165" rx="14" fill="#f0fdfa"/>
+                    <circle cx="180" cy="80" r="56" fill="#ccfbf1"/>
+                    <circle cx="152" cy="70" r="15" fill="#fed7aa"/>
+                    <rect x="138" y="85" width="28" height="40" rx="9" fill="#0d9488"/>
+                    <circle cx="208" cy="70" r="15" fill="#fed7aa"/>
+                    <rect x="194" y="85" width="28" height="40" rx="9" fill="#0ea5e9"/>
+                    <!-- Trái tim đoàn kết -->
+                    <path d="M180 42 C174 34, 164 38, 164 46 C164 54, 180 64, 180 64 C180 64, 196 54, 196 46 C196 38, 186 34, 180 42 Z" fill="#fb7185"/>
+                    <text x="80" y="96" font-size="24">🤝</text>
+                    <text x="256" y="96" font-size="24">💛</text>
+                </svg>`,
+                options: [
+                    { text: "Lên tiếng nghiêm túc nhắc bạn kia dừng ngay hành động thiếu tôn trọng và giúp đỡ An.", isCorrect: true, explain: "Tôn trọng và bảo vệ bạn có hoàn cảnh đặc biệt là biểu hiện của nhân cách đẹp." },
+                    { text: "Bật cười vì thấy bạn kia bắt chước giống thật.", isCorrect: false, explain: "Cười đùa trên khó khăn của người khác là hành vi vô tâm và gây tổn thương lớn." },
+                    { text: "Lặng lẽ đi chỗ khác cho khỏi liên quan.", isCorrect: false, explain: "An rất cần một người bạn đứng bên cạnh và lên tiếng bảo vệ lúc đó." }
+                ],
+                tip: "Lòng trắc ẩn và sự tôn trọng là nền tảng quan trọng nhất của một ngôi trường hạnh phúc."
+            },
+            // Câu 9: Xúi giục cổ vũ đánh nhau
+            {
+                title: "Câu 9: Xúi giục bạn khác đánh nhau",
+                story: "Hai bạn trong lớp đang cãi nhau vì va quệt nhẹ. Một nhóm bạn xúm lại kích động: 'Đánh đi, sợ gì!'. Bạn sẽ làm gì?",
+                svg: `<svg viewBox="0 0 360 165" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="360" height="165" rx="14" fill="#fff7ed"/>
+                    <circle cx="110" cy="76" r="15" fill="#fed7aa"/>
+                    <rect x="96" y="91" width="28" height="42" rx="8" fill="#f97316"/>
+                    <circle cx="250" cy="76" r="15" fill="#fed7aa"/>
+                    <rect x="236" y="91" width="28" height="42" rx="8" fill="#0ea5e9"/>
+                    <text x="180" y="70" font-size="30" text-anchor="middle">🕊️</text>
+                    <rect x="138" y="88" width="84" height="30" rx="12" fill="#ffffff" stroke="#14b8a6" stroke-width="2"/>
+                    <text x="180" y="107" font-size="11" font-weight="bold" fill="#0f766e" text-anchor="middle">Bình tĩnh nhé!</text>
+                </svg>`,
+                options: [
+                    { text: "Kêu gọi mọi người tản ra, khuyên hai bạn bình tĩnh và nhờ lớp trưởng/cô giáo hòa giải.", isCorrect: true, explain: "Bạn đã dập tắt nguy cơ xung đột leo thang và giữ gìn tình bạn trong lớp." },
+                    { text: "Hét theo nhóm bạn để không khí thêm 'náo nhiệt'.", isCorrect: false, explain: "Xúi giục đánh nhau đẩy cả hai bạn vào rắc rối lớn và vi phạm nội quy." },
+                    { text: "Nhắn tin rủ thêm bạn lớp bên sang xem cho vui.", isCorrect: false, explain: "Tụ tập đông người càng khiến hai bên mất kiểm soát và dễ xảy ra ẩu đả." }
+                ],
+                tip: "Một người bạn thật sự sẽ biết kéo bạn mình lại khỏi cơn nóng giận."
+            },
+            // Câu 10: Phá hoại đồ dùng học tập
+            {
+                title: "Câu 10: Giấu cặp, xé vở của bạn",
+                story: "Cả nhóm rủ nhau giấu cặp sách và bôi bẩn lên bàn học của Nam (một bạn ít nói) để 'đùa cho vui' rồi thách bạn làm cùng. Bạn sẽ chọn cách nào?",
+                svg: `<svg viewBox="0 0 360 165" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="360" height="165" rx="14" fill="#f0fdfa"/>
+                    <rect x="148" y="64" width="64" height="58" rx="12" fill="#0ea5e9"/>
+                    <rect x="160" y="52" width="40" height="16" rx="8" fill="none" stroke="#0284c7" stroke-width="5"/>
+                    <rect x="160" y="84" width="40" height="24" rx="6" fill="#38bdf8"/>
+                    <circle cx="88" cy="76" r="22" fill="#fee2e2"/>
+                    <text x="88" y="84" font-size="22" text-anchor="middle">🚫</text>
+                    <circle cx="272" cy="76" r="22" fill="#fef3c7"/>
+                    <text x="272" y="84" font-size="22" text-anchor="middle">📒</text>
+                    <ellipse cx="180" cy="134" rx="90" ry="8" fill="#99f6e4"/>
+                </svg>`,
+                options: [
+                    { text: "Tham gia giấu cặp vì sợ bị bạn bè chê là 'nhát gan'.", isCorrect: false, explain: "Phá hoại hoặc giấu đồ của người khác là hành vi quấy rối, không phải trò đùa." },
+                    { text: "Dứt khoát từ chối, khuyên nhóm bạn trả lại cặp và giữ sạch bàn học cho Nam.", isCorrect: true, explain: "Bạn đã dũng cảm vượt qua áp lực bạn bè để làm điều đúng đắn." },
+                    { text: "Lấy thêm bút xóa vẽ lên vở của Nam cho giống cả nhóm.", isCorrect: false, explain: "Làm hỏng đồ dùng học tập gây thiệt hại và khiến Nam rất buồn." }
+                ],
+                tip: "Trò đùa chỉ thực sự vui khi tất cả mọi người cùng cảm thấy thoải mái."
+            },
+            // Câu 11: Phân biệt vùng miền / giọng nói
+            {
+                title: "Câu 11: Phân biệt vùng miền, giọng nói",
+                story: "Tuấn mới chuyển từ tỉnh khác đến, khi đứng lên phát biểu bạn có giọng nói hơi khác so với đa số lớp. Một vài bạn nhại lại giọng Tuấn để cười. Bạn sẽ làm gì?",
+                svg: `<svg viewBox="0 0 360 165" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="360" height="165" rx="14" fill="#eff6ff"/>
+                    <circle cx="180" cy="80" r="56" fill="#dbeafe"/>
+                    <text x="180" y="76" font-size="36" text-anchor="middle">🇻🇳</text>
+                    <rect x="108" y="96" width="144" height="30" rx="12" fill="#ffffff" stroke="#60a5fa" stroke-width="2"/>
+                    <text x="180" y="115" font-size="11" font-weight="bold" fill="#1d4ed8" text-anchor="middle">Đa dạng giọng nói, chung một lớp!</text>
+                    <text x="78" y="64" font-size="22">🎵</text>
+                    <text x="260" y="64" font-size="22">💬</text>
+                </svg>`,
+                options: [
+                    { text: "Cười nhạo theo vì thấy giọng bạn ấy nghe 'lạ tai'.", isCorrect: false, explain: "Nhại giọng vùng miền là hành vi thiếu tôn trọng sự đa dạng văn hóa." },
+                    { text: "Lắng nghe Tuấn nghiêm túc, nhắc các bạn ngừng nhại giọng và khen Tuấn phát biểu hay.", isCorrect: true, explain: "Bạn đã giúp Tuấn tự tin hơn và xây dựng tinh thần đoàn kết trong lớp." },
+                    { text: "Đề nghị cô giáo lần sau đừng gọi Tuấn phát biểu nữa.", isCorrect: false, explain: "Điều đó càng khiến Tuấn thu mình và mất cơ hội học tập." }
+                ],
+                tip: "Sự đa dạng vùng miền làm cho lớp học của chúng ta phong phú và thú vị hơn rất nhiều."
+            },
+            // Câu 12: Khi chính bản thân bị bắt nạt
+            {
+                title: "Câu 12: Khi chính bạn bị bắt nạt",
+                story: "Thời gian gần đây, một nhóm bạn thường xuyên trêu chọc và dọa nạt làm bạn rất sợ hãi, không muốn đi học nữa. Bạn nên làm gì?",
+                svg: `<svg viewBox="0 0 360 165" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="360" height="165" rx="14" fill="#f0fdf4"/>
+                    <circle cx="180" cy="72" r="24" fill="#fed7aa"/>
+                    <path d="M156 68 Q180 42 204 68" fill="#334155"/>
+                    <circle cx="172" cy="74" r="2.5" fill="#1e293b"/>
+                    <circle cx="188" cy="74" r="2.5" fill="#1e293b"/>
+                    <path d="M174 84 Q180 88 186 84" stroke="#0d9488" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <rect x="158" y="98" width="44" height="44" rx="14" fill="#0d9488"/>
+                    <circle cx="180" cy="80" r="56" fill="none" stroke="#5eead4" stroke-width="2.5" stroke-dasharray="6 6"/>
+                    <text x="86" y="70" font-size="24">👨‍👩‍👧</text>
+                    <text x="248" y="70" font-size="24">👩‍🏫</text>
+                </svg>`,
+                options: [
+                    { text: "Im lặng chịu đựng một mình và tự nghỉ học ở nhà.", isCorrect: false, explain: "Chịu đựng một mình không làm bạo lực biến mất mà khiến bạn ngày càng áp lực hơn." },
+                    { text: "Giữ bình tĩnh và chia sẻ ngay với bố mẹ, thầy cô giáo hoặc người lớn đáng tin cậy.", isCorrect: true, explain: "Nói ra là bước đầu tiên và mạnh mẽ nhất để bảo vệ bản thân an toàn." },
+                    { text: "Tìm cách trả thù lại bằng bạo lực.", isCorrect: false, explain: "Trả thù chỉ khiến tình hình trở nên nguy hiểm và khó kiểm soát hơn." }
+                ],
+                tip: "Bạn không bao giờ có lỗi khi bị bắt nạt — hãy luôn nhớ mình không hề đơn độc!"
+            },
+            // Câu 13: Bạn thân rủ rê tẩy chay người khác
+            {
+                title: "Câu 13: Bạn thân rủ rê tẩy chay",
+                story: "Người bạn thân nhất của bạn nói: 'Tớ không thích Linh, từ mai cậu cũng đừng chơi với Linh nữa nhé!'. Bạn sẽ ứng xử sao?",
+                svg: `<svg viewBox="0 0 360 165" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="360" height="165" rx="14" fill="#fefce8"/>
+                    <circle cx="115" cy="78" r="15" fill="#fed7aa"/>
+                    <rect x="101" y="93" width="28" height="40" rx="8" fill="#f59e0b"/>
+                    <circle cx="180" cy="70" r="16" fill="#fed7aa"/>
+                    <rect x="164" y="86" width="32" height="46" rx="9" fill="#0ea5e9"/>
+                    <circle cx="245" cy="78" r="15" fill="#fed7aa"/>
+                    <rect x="231" y="93" width="28" height="40" rx="8" fill="#14b8a6"/>
+                    <text x="148" y="64" font-size="16">🤝</text>
+                    <text x="212" y="64" font-size="16">🤝</text>
+                </svg>`,
+                options: [
+                    { text: "Đồng ý ngay để không làm mất lòng bạn thân.", isCorrect: false, explain: "Tình bạn đúng nghĩa không bao giờ bắt ép bạn phải ghét bỏ hay tẩy chay người khác." },
+                    { text: "Khéo léo giải thích rằng mình vẫn quý bạn thân, nhưng không thể tẩy chay Linh vô cớ.", isCorrect: true, explain: "Bạn giữ được sự công bằng, tôn trọng cả hai phía và tránh được hành vi cô lập bạn học." },
+                    { text: "Nói xấu Linh thêm để lấy lòng bạn thân.", isCorrect: false, explain: "Nói xấu sau lưng làm rạn nứt mối quan hệ trong lớp và gây tổn thương cho Linh." }
+                ],
+                tip: "Bạn tốt là người giúp bạn trở nên tử tế hơn mỗi ngày."
+            },
+            // Câu 14: Lời nói xúc phạm giờ ra chơi
+            {
+                title: "Câu 14: Lời nói xúc phạm giờ ra chơi",
+                story: "Vì vô tình làm rơi quyển sách, bạn bị một nhóm bạn nói những lời lẽ xúc phạm nặng nề trước mặt nhiều người. Bạn sẽ làm gì?",
+                svg: `<svg viewBox="0 0 360 165" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="360" height="165" rx="14" fill="#f5f3ff"/>
+                    <rect x="64" y="34" width="96" height="40" rx="12" fill="#fee2e2" stroke="#f87171" stroke-width="2"/>
+                    <text x="112" y="59" font-size="12" font-weight="bold" fill="#b91c1c" text-anchor="middle">Lời nói đau...</text>
+                    <rect x="200" y="34" width="96" height="40" rx="12" fill="#dcfce7" stroke="#4ade80" stroke-width="2"/>
+                    <text x="248" y="59" font-size="12" font-weight="bold" fill="#15803d" text-anchor="middle">Lời nói đẹp!</text>
+                    <text x="180" y="108" font-size="34" text-anchor="middle">🛡️</text>
+                    <text x="180" y="140" font-size="12" font-weight="bold" fill="#475569" text-anchor="middle">Bình tĩnh đặt ranh giới an toàn</text>
+                </svg>`,
+                options: [
+                    { text: "Hít thở sâu, bình tĩnh nói 'Mình đã xin lỗi rồi, các bạn đừng xúc phạm mình' và rời đi tìm cô giáo.", isCorrect: true, explain: "Giữ bình tĩnh và đặt ranh giới rõ ràng giúp bạn tự bảo vệ mình một cách văn minh." },
+                    { text: "Chửi lại bằng những lời lẽ còn nặng nề hơn.", isCorrect: false, explain: "Đáp trả bằng lời xúc phạm chỉ làm mâu thuẫn bùng nổ thành xô xát." },
+                    { text: "Khóc lóc và tin rằng mình thật sự kém cỏi như lời họ nói.", isCorrect: false, explain: "Lời xúc phạm của người khác không quyết định giá trị thật sự của bạn." }
+                ],
+                tip: "Hít thở sâu 3 giây trước khi phản ứng sẽ giúp bạn luôn làm chủ tình huống."
+            },
+            // Câu 15: Tạo môi trường lớp học an toàn, đoàn kết
+            {
+                title: "Câu 15: Xây dựng lớp học hạnh phúc",
+                story: "Sau khi một mâu thuẫn trong lớp được cô giáo giải quyết xong, bạn muốn làm gì để lớp mình luôn an toàn, đoàn kết và không còn bạo lực học đường?",
+                svg: `<svg viewBox="0 0 360 165" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="360" height="165" rx="14" fill="#ecfdf5"/>
+                    <circle cx="180" cy="82" r="62" fill="#d1fae5"/>
+                    <circle cx="122" cy="86" r="14" fill="#fed7aa"/>
+                    <rect x="110" y="100" width="24" height="32" rx="7" fill="#0ea5e9"/>
+                    <circle cx="180" cy="76" r="15" fill="#fed7aa"/>
+                    <rect x="166" y="91" width="28" height="38" rx="8" fill="#10b981"/>
+                    <circle cx="238" cy="86" r="14" fill="#fed7aa"/>
+                    <rect x="226" y="100" width="24" height="32" rx="7" fill="#f59e0b"/>
+                    <text x="180" y="42" font-size="24" text-anchor="middle">🌟</text>
+                    <text x="90" y="54" font-size="18">✨</text>
+                    <text x="260" y="54" font-size="18">✨</text>
+                </svg>`,
+                options: [
+                    { text: "Cùng lớp xây dựng nội quy tôn trọng lẫn nhau, lắng nghe và sẵn sàng giúp đỡ bạn bè.", isCorrect: true, explain: "Tuyệt vời! Một tập thể biết yêu thương và tôn trọng sẽ không có chỗ cho bạo lực học đường." },
+                    { text: "Mặc kệ, chỉ cần bản thân không bị làm phiền là được.", isCorrect: false, explain: "Sự thờ ơ không giúp môi trường lớp học trở nên an toàn hơn." },
+                    { text: "Tiếp tục nhắc lại chuyện cũ để trêu chọc các bạn liên quan.", isCorrect: false, explain: "Khoét sâu mâu thuẫn cũ chỉ khiến không khí lớp học căng thẳng trở lại." }
+                ],
+                tip: "Mỗi học sinh là một viên gạch xây nên Trường Học Hạnh Phúc — hãy bắt đầu từ sự tử tế hôm nay!"
+            }
+        ];
+
+        // Biến trạng thái
+        let currentIndex = 0;
+        let correctCount = 0;
+        let userAnswers = []; // Lưu lại lựa chọn để xem lại
+        let answered = false;
+
+        // DOM Elements
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const reviewScreen = document.getElementById('review-screen');
+
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const reviewBtn = document.getElementById('review-btn');
+        const shareBtn = document.getElementById('share-btn');
+        const backToResultBtn = document.getElementById('back-to-result-btn');
+
+        const questionCounter = document.getElementById('question-counter');
+        const currentScoreEl = document.getElementById('current-score');
+        const progressBar = document.getElementById('progress-bar');
+
+        const situationTitle = document.getElementById('situation-title');
+        const situationSvg = document.getElementById('situation-svg');
+        const situationStory = document.getElementById('situation-story');
+        const optionsContainer = document.getElementById('options-container');
+
+        const feedbackBox = document.getElementById('feedback-box');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+        const feedbackTip = document.getElementById('feedback-tip');
+
+        // Bắt đầu chơi
+        function startGame() {
+            playClickSound();
+            currentIndex = 0;
+            correctCount = 0;
+            userAnswers = [];
+            currentScoreEl.textContent = '0';
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            reviewScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', startGame);
+
+        // Chuyển câu tiếp theo
+        nextBtn.addEventListener('click', () => {
+            playClickSound();
+            currentIndex++;
+            if (currentIndex < situations.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        });
+
+        // Tải câu hỏi hiện tại
+        function loadQuestion() {
+            answered = false;
+            const q = situations[currentIndex];
+
+            questionCounter.textContent = `Câu ${currentIndex + 1} / ${situations.length}`;
+            progressBar.style.width = `${((currentIndex + 1) / situations.length) * 100}%`;
+
+            feedbackBox.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            situationTitle.textContent = q.title;
+            situationSvg.innerHTML = q.svg;
+            situationStory.textContent = q.story;
+
+            // Reset animation
+            const qContainer = document.getElementById('question-container');
+            qContainer.classList.remove('animate-fade-in-up');
+            void qContainer.offsetWidth;
+            qContainer.classList.add('animate-fade-in-up');
+
+            optionsContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C'];
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-card w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white flex items-start gap-3 cursor-pointer';
+                btn.innerHTML = `
+                    <span class="flex-shrink-0 w-7 h-7 rounded-full bg-sky-100 text-sky-700 font-bold text-sm flex items-center justify-center mt-0.5">${letters[idx]}</span>
+                    <span class="text-slate-700 text-sm sm:text-base font-medium leading-snug">${opt.text}</span>
+                `;
+                btn.addEventListener('click', () => selectOption(btn, opt, q));
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // Xử lý chọn đáp án
+        function selectOption(selectedBtn, option, question) {
+            if (answered) return;
+            answered = true;
+
+            userAnswers.push({
+                title: question.title,
+                chosenText: option.text,
+                isCorrect: option.isCorrect,
+                correctText: question.options.find(o => o.isCorrect).text,
+                explain: option.explain
+            });
+
+            if (option.isCorrect) {
+                correctCount++;
+                currentScoreEl.textContent = correctCount;
+                playCorrectSound();
+            } else {
+                playWrongSound();
+            }
+
+            // Khóa toàn bộ các nút và highlight đáp án đúng
+            const allButtons = optionsContainer.querySelectorAll('button');
+            allButtons.forEach((btn, i) => {
+                btn.disabled = true;
+                btn.classList.add('opacity-70', 'cursor-default');
+                if (question.options[i].isCorrect && btn !== selectedBtn) {
+                    btn.classList.remove('opacity-70', 'border-slate-200');
+                    btn.classList.add('border-emerald-400', 'bg-emerald-50/70');
+                }
+            });
+
+            selectedBtn.classList.remove('opacity-70', 'border-slate-200', 'bg-white');
+
+            feedbackBox.className = 'rounded-2xl p-4 mb-5 border-2 animate-pop-in';
+            if (option.isCorrect) {
+                selectedBtn.classList.add('border-emerald-500', 'bg-emerald-50');
+                feedbackBox.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+                feedbackIcon.textContent = '✅';
+                feedbackTitle.textContent = 'Chính xác! Bạn xử lý rất tuyệt vời (+1 điểm)';
+            } else {
+                selectedBtn.classList.add('border-rose-500', 'bg-rose-50');
+                feedbackBox.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+                feedbackIcon.textContent = '💡';
+                feedbackTitle.textContent = 'Chưa phù hợp lắm!';
+            }
+
+            feedbackText.textContent = option.explain;
+            feedbackTip.textContent = `📌 Ghi nhớ: ${question.tip}`;
+            feedbackBox.classList.remove('hidden');
+
+            nextBtn.textContent = (currentIndex === situations.length - 1) ? 'Xem kết quả /15 🏆' : 'Câu tiếp theo →';
+            nextBtn.classList.remove('hidden');
+        }
+
+        // Hiển thị kết quả
+        function showResult() {
+            playFinishSound();
+            quizScreen.classList.add('hidden');
+            reviewScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            document.getElementById('final-score').textContent = correctCount;
+            document.getElementById('copy-toast').classList.add('hidden');
+
+            const rankEl = document.getElementById('result-rank');
+            const msgEl = document.getElementById('result-message');
+            const badgeSvg = document.getElementById('result-badge-svg');
+
+            if (correctCount >= 13) {
+                rankEl.textContent = 'Đại Sứ Trường Học Hạnh Phúc 🌟';
+                msgEl.textContent = 'Xuất sắc! Bạn có trái tim nhân ái, tư duy văn minh và sự dũng cảm tuyệt vời. Bạn chính là tấm gương sáng lan tỏa yêu thương trong trường học!';
+                badgeSvg.innerHTML = `<svg viewBox="0 0 140 140" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="70" cy="70" r="64" fill="#fef3c7"/>
+                    <path d="M44 42 H96 V66 C96 84 82 96 70 96 C58 96 44 84 44 66 Z" fill="#f59e0b"/>
+                    <rect x="62" y="96" width="16" height="14" fill="#d97706"/>
+                    <rect x="48" y="110" width="44" height="10" rx="5" fill="#b45309"/>
+                    <polygon points="70,50 75,62 88,63 78,71 81,84 70,77 59,84 62,71 52,63 65,62" fill="#fef08a"/>
+                </svg>`;
+            } else if (correctCount >= 9) {
+                rankEl.textContent = 'Người Bạn Đáng Tin Cậy 🤝';
+                msgEl.textContent = 'Làm rất tốt! Bạn đã nắm vững nhiều kỹ năng ứng xử an toàn. Hãy xem lại một vài tình huống chưa đúng để hoàn thiện hơn nữa nhé!';
+                badgeSvg.innerHTML = `<svg viewBox="0 0 140 140" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="70" cy="70" r="64" fill="#ccfbf1"/>
+                    <circle cx="70" cy="64" r="36" fill="#0d9488"/>
+                    <circle cx="70" cy="64" r="28" fill="#14b8a6"/>
+                    <path d="M56 64 L66 74 L86 54" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                    <polygon points="52,96 70,118 88,96" fill="#0f766e"/>
+                </svg>`;
+            } else {
+                rankEl.textContent = 'Cần Cố Gắng Thêm 💪';
+                msgEl.textContent = 'Đừng nản lòng nhé! Qua 15 tình huống này, bạn đã biết thêm rất nhiều cách tự bảo vệ mình và bạn bè. Hãy thử chơi lại để chinh phục điểm cao hơn!';
+                badgeSvg.innerHTML = `<svg viewBox="0 0 140 140" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="70" cy="70" r="64" fill="#e0f2fe"/>
+                    <circle cx="70" cy="70" r="40" fill="#0ea5e9"/>
+                    <text x="70" y="82" font-size="38" text-anchor="middle">📘</text>
+                </svg>`;
+            }
+        }
+
+        // Xem lại đáp án
+        reviewBtn.addEventListener('click', () => {
+            playClickSound();
+            resultScreen.classList.add('hidden');
+            reviewScreen.classList.remove('hidden');
+
+            const list = document.getElementById('review-list');
+            list.innerHTML = '';
+            userAnswers.forEach(item => {
+                const div = document.createElement('div');
+                div.className = `p-3.5 rounded-2xl border-2 text-left text-xs sm:text-sm ${item.isCorrect ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}`;
+                div.innerHTML = `
+                    <div class="font-bold text-slate-800 mb-1 flex items-center justify-between gap-2">
+                        <span>${item.title}</span>
+                        <span>${item.isCorrect ? '✅ Đúng' : '❌ Chưa đúng'}</span>
+                    </div>
+                    <p class="text-slate-700 mb-1"><strong>Bạn chọn:</strong> ${item.chosenText}</p>
+                    ${!item.isCorrect ? `<p class="text-emerald-800 font-semibold"><strong>Nên chọn:</strong> ${item.correctText}</p>` : ''}
+                `;
+                list.appendChild(div);
+            });
+        });
+
+        backToResultBtn.addEventListener('click', () => {
+            playClickSound();
+            reviewScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+        });
+
+        // Chia sẻ thông điệp tích cực (dùng execCommand để tương thích iframe)
+        shareBtn.addEventListener('click', () => {
+            playClickSound();
+            const message = `Mình vừa hoàn thành 15 tình huống trong mini game "Trường Học Hạnh Phúc - Nói Không Với Bạo Lực Học Đường" và đạt ${correctCount}/15 điểm! Cùng chung tay xây dựng ngôi trường an toàn, đoàn kết và yêu thương nhé! 💙`;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = message;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                document.getElementById('copy-toast').classList.remove('hidden');
+            } catch (e) {
+                // Bỏ qua nếu trình duyệt chặn
+            }
+            document.body.removeChild(tempInput);
+        });
+    </script>
+</body>
+</html>
